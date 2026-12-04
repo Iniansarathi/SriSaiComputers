@@ -2,20 +2,28 @@
 
 import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { MapPin, Phone, Mail, Clock, ShieldCheck, Laptop } from 'lucide-react';
 import { BusinessSettings, BusinessHoursDay } from '@/lib/types';
 
 export default function Footer() {
+  const pathname = usePathname();
+  const isAdmin = pathname.startsWith('/admin');
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
 
   useEffect(() => {
+    if (isAdmin) return;
     fetch('/api/settings')
       .then(res => res.json())
       .then(data => {
         if (data.success) setSettings(data.settings);
       })
       .catch(err => console.error(err));
-  }, []);
+  }, [isAdmin]);
+
+  if (isAdmin) {
+    return null;
+  }
 
   const storeAddress = settings?.address || '12, Gandhipuram, Coimbatore, Tamil Nadu 641012, India';
   const phoneNumber = settings?.phone || '+91 97895 58784';

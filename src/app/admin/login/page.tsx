@@ -1,8 +1,9 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Laptop, Lock, User, AlertCircle, ArrowRight } from 'lucide-react';
+import { Laptop, Lock, User, AlertCircle, ArrowRight, ArrowLeft } from 'lucide-react';
 
 export default function AdminLoginPage() {
   const router = useRouter();
@@ -99,10 +100,19 @@ export default function AdminLoginPage() {
             </button>
           </form>
 
-          <div className="pt-4 border-t border-slate-800 text-center">
+          <div className="pt-4 border-t border-slate-800 text-center space-y-3">
             <p className="text-[11px] text-slate-500">
               Default Credentials: <code className="bg-slate-950 text-slate-300 px-1.5 py-0.5 rounded font-mono">admin</code> / <code className="bg-slate-950 text-slate-300 px-1.5 py-0.5 rounded font-mono">admin123</code>
             </p>
+            <div>
+              <Link
+                href="/"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-blue-400 hover:text-blue-300 transition-colors"
+              >
+                <ArrowLeft className="w-3.5 h-3.5" />
+                <span>Back to Public Website</span>
+              </Link>
+            </div>
           </div>
         </div>
       </div>

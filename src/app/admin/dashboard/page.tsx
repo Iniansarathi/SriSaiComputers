@@ -2,10 +2,12 @@ import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
 import { getAdminSession } from '@/lib/auth';
-import { getDashboardStats, getProducts } from '@/lib/db';
+import { getDashboardStats, getProducts, syncDatabaseFromCloud } from '@/lib/db';
+import { formatPostedTimestamp } from '@/lib/date';
 import AdminHeader from '@/components/AdminHeader';
-import { PlusCircle, Package, Settings, ExternalLink, CheckCircle2, AlertCircle, XCircle, Eye } from 'lucide-react';
+import { PlusCircle, Package, Settings, ExternalLink, CheckCircle2, AlertCircle, XCircle, Eye, Calendar } from 'lucide-react';
 
+export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 
 export default async function AdminDashboardPage() {
@@ -14,6 +16,7 @@ export default async function AdminDashboardPage() {
     redirect('/admin/login');
   }
 
+  await syncDatabaseFromCloud();
   const stats = getDashboardStats();
   const recentProducts = getProducts({ status: 'ALL', limit: 8 });
 
@@ -142,12 +145,15 @@ export default async function AdminDashboardPage() {
                   <th className="p-3">Brand</th>
                   <th className="p-3">Price</th>
                   <th className="p-3">Condition</th>
+                  <th className="p-3">Posted On</th>
                   <th className="p-3">Status</th>
                   <th className="p-3 text-right">Action</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-800/80">
-                {recentProducts.map(p => (
+                {recentProducts.map(p => {
+                  const posted = formatPostedTimestamp(p.created_at);
+                  return (
                   <tr key={p.id} className="hover:bg-slate-850/50">
                     <td className="p-3 font-semibold text-white">
                       <div className="flex items-center gap-3">
@@ -162,6 +168,17 @@ export default async function AdminDashboardPage() {
                     <td className="p-3">{p.brand}</td>
                     <td className="p-3 font-extrabold text-white">₹{p.price.toLocaleString('en-IN')}</td>
                     <td className="p-3">{p.condition}</td>
+                    <td className="p-3 whitespace-nowrap">
+                      <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
+                        <Calendar className="w-3 h-3 text-blue-400 shrink-0" />
+                        <span>{posted.date}</span>
+                      </div>
+                      {posted.time && (
+                        <div className="text-[10px] text-slate-400 mt-0.5 pl-4.5">
+                          {posted.time}
+                        </div>
+                      )}
+                    </td>
                     <td className="p-3">
                       <span className={`px-2 py-0.5 rounded text-[10px] font-bold ${
                         p.status === 'AVAILABLE' ? 'bg-emerald-950 text-emerald-400 border border-emerald-800' :
@@ -181,7 +198,8 @@ export default async function AdminDashboardPage() {
                       </Link>
                     </td>
                   </tr>
-                ))}
+                  );
+                })}
               </tbody>
             </table>
           </div>

@@ -4,7 +4,8 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import AdminHeader from '@/components/AdminHeader';
 import { Product } from '@/lib/types';
-import { PlusCircle, Search, Edit3, Trash2, ExternalLink, CheckCircle2, AlertCircle, XCircle, Eye, RefreshCw } from 'lucide-react';
+import { formatPostedTimestamp } from '@/lib/date';
+import { PlusCircle, Search, Edit3, Trash2, ExternalLink, CheckCircle2, AlertCircle, XCircle, Eye, RefreshCw, Calendar } from 'lucide-react';
 
 export default function InventoryManagementPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -135,12 +136,15 @@ export default function InventoryManagementPage() {
                     <th className="p-4">RAM / Storage</th>
                     <th className="p-4">Price (₹)</th>
                     <th className="p-4">Condition</th>
+                    <th className="p-4">Posted On</th>
                     <th className="p-4">Status State</th>
                     <th className="p-4 text-right">Actions</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-slate-800/80">
-                  {products.map(p => (
+                  {products.map(p => {
+                    const posted = formatPostedTimestamp(p.created_at);
+                    return (
                     <tr key={p.id} className="hover:bg-slate-850/50">
                       <td className="p-4">
                         <div className="flex items-center gap-3">
@@ -167,9 +171,20 @@ export default function InventoryManagementPage() {
                         ₹{p.price.toLocaleString('en-IN')}
                       </td>
                       <td className="p-4">
-                        <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded text-[10px] font-bold border border-slate-700">
+                        <span className="bg-slate-800 text-slate-300 px-2 py-1 rounded text-[10px] font-bold border border-slate-700 whitespace-nowrap">
                           {p.condition}
                         </span>
+                      </td>
+                      <td className="p-4 whitespace-nowrap">
+                        <div className="flex items-center gap-1.5 text-slate-200 font-semibold">
+                          <Calendar className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                          <span>{posted.date}</span>
+                        </div>
+                        {posted.time && (
+                          <div className="text-[11px] text-slate-400 mt-0.5 pl-5">
+                            {posted.time}
+                          </div>
+                        )}
                       </td>
                       <td className="p-4">
                         <select
@@ -217,7 +232,8 @@ export default function InventoryManagementPage() {
                         </div>
                       </td>
                     </tr>
-                  ))}
+                    );
+                  })}
                 </tbody>
               </table>
             </div>

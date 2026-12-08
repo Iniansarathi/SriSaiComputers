@@ -3,7 +3,8 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Product } from '@/lib/types';
-import { Upload, X, Plus, Eye, Save, ArrowLeft, Image as ImageIcon, AlertCircle, Minus, Loader2 } from 'lucide-react';
+import { formatPostedTimestamp } from '@/lib/date';
+import { Upload, X, Plus, Eye, Save, ArrowLeft, Image as ImageIcon, AlertCircle, Minus, Loader2, Clock } from 'lucide-react';
 
 interface ProductFormProps {
   initialData?: Partial<Product>;
@@ -217,7 +218,14 @@ export default function ProductForm({ initialData, isEdit }: ProductFormProps) {
             <h2 className="font-extrabold text-white text-lg">
               {isEdit ? 'Edit Laptop Listing' : 'Add New Laptop Listing'}
             </h2>
-            <p className="text-xs text-slate-400">Fill in technical specs and shop photos</p>
+            {isEdit && initialData?.created_at ? (
+              <p className="text-xs text-slate-400 flex items-center gap-1.5 mt-0.5">
+                <Clock className="w-3.5 h-3.5 text-blue-400 shrink-0" />
+                <span>Posted on {formatPostedTimestamp(initialData.created_at).full}</span>
+              </p>
+            ) : (
+              <p className="text-xs text-slate-400">Fill in technical specs and shop photos</p>
+            )}
           </div>
         </div>
 
